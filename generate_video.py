@@ -243,8 +243,7 @@ with torch.no_grad():
 
     generated_pose_norm, _ = generator(audio)
 
-    generated_pose = torch.mul(generated_pose_norm, pose_std)
-    generated_pose = torch.add(generated_pose_norm, pose_mean)
+    generated_pose = generated_pose_norm * pose_std + pose_mean
 
     rp_torch = real_pose.reshape(real_pose.shape[0], real_pose.shape[1], 2, -1)[1]
     # rp_torch = torch.flatten(rp_torch, start_dim=0, end_dim=1)
