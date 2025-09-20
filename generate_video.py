@@ -1,27 +1,25 @@
+# A2P/generate_video.py
 import matplotlib
+
 matplotlib.use("Agg")
 import subprocess
 import os
 import numpy as np
 from matplotlib import cm, pyplot as plt
 from PIL import Image
-from pose_video.consts import BASE_KEYPOINT, RIGHT_BODY_KEYPOINTS, LEFT_BODY_KEYPOINTS, LEFT_HAND_KEYPOINTS, RIGHT_HAND_KEYPOINTS, LINE_WIDTH_CONST
-
+from pose_video.consts import BASE_KEYPOINT, RIGHT_BODY_KEYPOINTS, LEFT_BODY_KEYPOINTS, LEFT_HAND_KEYPOINTS, \
+    RIGHT_HAND_KEYPOINTS, LINE_WIDTH_CONST
 
 import torch
-import torch.nn as nn
-import torch.nn.functional as F
-import tqdm
 
-from torch.autograd import Variable
-
-from speech2gesture import *
+from speech2gesture import Speech2Gesture_G
 from pats_master.data import Data
 from standardizational_index import get_mean_std, get_mean_std_necksub
-from funcs import pos_to_motion
 
-def plot_all_keypoints(img, keypoints, img_width=1280, img_height=720, output=None, title=None, title_x=1, cm=cm.rainbow,
-              alpha_img=0.5, alpha_keypoints=None, fig=None, line_width=LINE_WIDTH_CONST):
+
+def plot_all_keypoints(img, keypoints, img_width=1280, img_height=720, output=None, title=None, title_x=1,
+                       cm=cm.rainbow,
+                       alpha_img=0.5, alpha_keypoints=None, fig=None, line_width=LINE_WIDTH_CONST):
     if fig is None:
         plt.close("all")
         fig = plt.figure(figsize=(6, 4))
@@ -35,8 +33,6 @@ def plot_all_keypoints(img, keypoints, img_width=1280, img_height=720, output=No
         img = Image.new(mode='RGB', size=(img_width, img_height), color='white')
 
     plt.imshow(img, alpha=alpha_img)
-
-
 
     keypoints_head = np.array([7, 8, 9])
     plt.plot(keypoints[0][keypoints_head], keypoints[1][keypoints_head], 'o', color='red')
@@ -63,6 +59,7 @@ def plot_all_keypoints(img, keypoints, img_width=1280, img_height=720, output=No
         plt.savefig(output)
         plt.close()
 
+
 def plot_head_keypoints(keypoints, alpha=None, line_width=LINE_WIDTH_CONST):
     _keypoints = np.array([7, 8])
     plt.plot(keypoints[0][_keypoints], keypoints[1][_keypoints], linewidth=line_width, alpha=alpha,
@@ -70,6 +67,7 @@ def plot_head_keypoints(keypoints, alpha=None, line_width=LINE_WIDTH_CONST):
     _keypoints = np.array([7, 9])
     plt.plot(keypoints[0][_keypoints], keypoints[1][_keypoints], linewidth=line_width, alpha=alpha,
              color='purple')
+
 
 # COPYED FROM SPEECH2GESTURE ORIGINAL CODE
 def plot_body_right_keypoints(keypoints, alpha=None, line_width=LINE_WIDTH_CONST):
@@ -165,11 +163,12 @@ def draw_side_by_side_poses(img, keypoints1, keypoints2, output=None, show=True,
 
 
 def save_side_by_side_video(temp_folder, keypoints1, keypoints2, output_fn, delete_tmp=True):
-    if not (os.path.exists(temp_folder)):
+    if not os.path.exists(temp_folder):
         os.makedirs(temp_folder)
 
-    if not (os.path.exists(os.path.dirname(output_fn))):
-        os.makedirs(temp_folder)
+    output_dir = os.path.dirname(output_fn)
+    if output_dir and not os.path.exists(output_dir):
+        os.makedirs(output_dir)
 
     output_fn_pattern = os.path.join(temp_folder, '%04d.jpg')
 
@@ -203,24 +202,22 @@ def create_mute_video_from_images(output_fn, temp_folder):
 def save_video_from_audio_video(audio_input_path, input_video_path, output_video_path):
     subprocess.call(
         'ffmpeg -loglevel panic -i "%s" -i "%s" -strict -2 "%s" -y' % (
-        audio_input_path, input_video_path, output_video_path),
+            audio_input_path, input_video_path, output_video_path),
         shell=True)
 
 
+SPEAKER = 'shelly'
+PATS_PATH = f'./pats/{SPEAKER}/pats/data'
 
-SPEAKER = 'almaram'
-PATS_PATH = '../pats/data'
+ROOT_PATH = './save/' + SPEAKER + '/'
+MODEL_PATH_G = ROOT_PATH + 'gen_epoch150.pt'
 
-ROOT_PATH = './save/'+ SPEAKER + '/'
-MODEL_PATH_G = ROOT_PATH + 'genepoch5'
-
-
-common_kwargs = dict(path2data = PATS_PATH,
-                     speaker = [SPEAKER],
-                     modalities = ['pose/data', 'audio/log_mel_512'],
-                     fs_new = [15, 15],
-                     batch_size = 4,
-                     window_hop = 5)
+common_kwargs = dict(path2data=PATS_PATH,
+                     speaker=[SPEAKER],
+                     modalities=['pose/data', 'audio/log_mel_512'],
+                     fs_new=[15, 15],
+                     batch_size=4,
+                     window_hop=5)
 
 dataloader = Data(**common_kwargs)
 
@@ -258,13 +255,6 @@ with torch.no_grad():
 
     # op = ori_pose[0].numpy()
 
-# print('rp shape: ', rp.shape)
-# print('rp[31]: ', rp[31])
-# print('op shape: ', op.shape)
-# print('op[31]: ', op[31])
-# print('gp[31]: ', gp[31])
-# print('rp[31] - gp[31]', rp[31] - gp[31])
-
 # centre1 = np.array([[700], [360]])
 # centre2 = np.array([[2100], [360]])
 size = np.array([[3, 0], [0, -3]])
@@ -277,4 +267,4 @@ gp = np.matmul(size, gp)
 # plot_all_keypoints(img=None, keypoints=-gp[31], img_width=1280, img_height=720, output='./save/drawall_gp.jpg', title='generated pose', title_x=1, cm=cm.rainbow, alpha_img=0.5)
 # draw_pose(img=None, keypoints=-rp[31], img_width=1280, img_height=720, output='./save/output.jpg', title='real pose', title_x=1, cm=cm.rainbow, alpha_img=0.5, alpha_keypoints=None, fig=None, line_width=LINE_WIDTH_CONST)
 
-save_side_by_side_video('./save/temp', -rp, -gp, './videos', delete_tmp=False)
+save_side_by_side_video('./save/temp', -rp, -gp, './videos/output.mp4', delete_tmp=False)
