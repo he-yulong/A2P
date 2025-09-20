@@ -1,0 +1,3 @@
+[submodule "DiffGesture"]
+	path = DiffGesture
+	url = https://github.com/he-yulong/DiffGesture.git
