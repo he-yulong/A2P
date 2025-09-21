@@ -1,0 +1,3 @@
+include manifest/DWPose/*.onnx
+include manifest/DWPose/*.pt
+include a2p/dataset/EMTD/echomimicv2_benchmark_url+start_timecode+end_timecode_v2.txt

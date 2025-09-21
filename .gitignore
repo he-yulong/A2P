@@ -1,2 +1,9 @@
 .idea
 __pycache__
+*.mp4
+*.wav
+*.npy
+build
+a2p.egg-info
+*.onnx
+*.pth
