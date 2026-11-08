@@ -7,3 +7,11 @@ build
 a2p.egg-info
 *.onnx
 *.pth
+*.ckpt
+*.pt
+*.npz
+*.avi
+*.tar
+logs/
+**/logs/
+checkpoints_in_*/

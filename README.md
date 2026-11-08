@@ -44,3 +44,21 @@ Some code snippets and ideas are inspired by or borrowed from the following work
   year={2023}
 }
 ```
+
+```
+@inproceeding{hegde2025jegal,
+      title={Understanding Co-speech Gestures in-the-wild}, 
+      author={Sindhu B Hegde and K R Prajwal and Taein Kwon and Andrew Zisserman},
+      year={2025},
+      booktitle={Arxiv}
+}
+```
+
+```
+@inproceedings{siarohin2021motion,
+        author={Siarohin, Aliaksandr and Woodford, Oliver and Ren, Jian and Chai, Menglei and Tulyakov, Sergey},
+        title={Motion Representations for Articulated Animation},
+        booktitle = {CVPR},
+        year = {2021}
+}
+```

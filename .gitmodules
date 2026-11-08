@@ -1,3 +1,6 @@
 [submodule "DiffGesture"]
 	path = DiffGesture
 	url = https://github.com/he-yulong/DiffGesture.git
+[submodule "jegal"]
+	path = jegal
+	url = https://github.com/he-yulong/jegal.git
